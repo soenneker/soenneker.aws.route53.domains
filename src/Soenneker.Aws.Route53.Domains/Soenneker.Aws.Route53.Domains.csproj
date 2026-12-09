@@ -46,8 +46,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Aws.Route53.DomainsClientUtil" Version="11.0.453" />
-        <PackageReference Include="Soenneker.Extensions.Task" Version="11.0.146" />
-        <PackageReference Include="Soenneker.Utils.Delay" Version="11.0.115" />
+        <PackageReference Include="Soenneker.Aws.Route53.DomainsClientUtil" Version="11.0.455" />
+        <PackageReference Include="Soenneker.Extensions.Task" Version="11.0.147" />
+        <PackageReference Include="Soenneker.Utils.Delay" Version="11.0.117" />
     </ItemGroup>
 </Project>
