@@ -120,11 +120,12 @@ public interface IAwsRoute53DomainsUtil
     ValueTask AddDsRecord(string domainName, int flags, int algorithm, string publicKey, bool wait = false, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Removes a DS record from a domain.
+    /// Looks up and removes the sole DS record from a domain.
     /// </summary>
     /// <param name="domainName">Domain whose registration or DNS settings should be changed.</param>
     /// <param name="wait">If true, polls AWS until the operation completes or fails.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
     /// <returns>A task that completes when the ds record removal is complete.</returns>
+    /// <exception cref="System.InvalidOperationException">The domain does not have exactly one identifiable DS record.</exception>
     ValueTask RemoveDsRecord(string domainName, bool wait = false, CancellationToken cancellationToken = default);
 }

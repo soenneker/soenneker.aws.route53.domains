@@ -13,7 +13,6 @@ using Soenneker.Utils.Delay;
 
 namespace Soenneker.Aws.Route53.Domains;
 
-/// <inheritdoc cref="IAwsRoute53DomainsUtil"/>
 public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 {
     private readonly IRoute53DomainsClientUtil _domainsClientUtil;
@@ -231,7 +230,8 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
             {
                 var request = new ListDomainsRequest {Marker = nextPageMarker};
                 ListDomainsResponse? response = await client.ListDomainsAsync(request, cancellationToken).NoSync();
-                domains.AddRange(response.Domains);
+                if (response.Domains is { Count: > 0 } page)
+                    domains.AddRange(page);
                 nextPageMarker = response.NextPageMarker;
             } while (!string.IsNullOrEmpty(nextPageMarker));
 
@@ -280,7 +280,8 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
             {
                 var request = new ListOperationsRequest {Marker = nextPageMarker};
                 ListOperationsResponse? response = await client.ListOperationsAsync(request, cancellationToken).NoSync();
-                operations.AddRange(response.Operations);
+                if (response.Operations is { Count: > 0 } page)
+                    operations.AddRange(page);
                 nextPageMarker = response.NextPageMarker;
             } while (!string.IsNullOrEmpty(nextPageMarker));
 
@@ -356,15 +357,15 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
         if (string.IsNullOrWhiteSpace(domainName))
             throw new ArgumentException("Domain name must be provided.", nameof(domainName));
 
-        var request = new DisassociateDelegationSignerFromDomainRequest
-        {
-            DomainName = domainName
-        };
-
         try
         {
-            _logger.LogInformation("[DSRecord] Removing DS record for domain {Domain}", domainName);
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
+            var detail = await client.GetDomainDetailAsync(new GetDomainDetailRequest { DomainName = domainName }, cancellationToken).NoSync();
+            if (detail.DnssecKeys is not [{ Id: string id }] || string.IsNullOrWhiteSpace(id))
+                throw new InvalidOperationException("Domain-only removal requires exactly one DS record with an ID.");
+
+            var request = new DisassociateDelegationSignerFromDomainRequest { DomainName = domainName, Id = id };
+            _logger.LogInformation("[DSRecord] Removing DS record for domain {Domain}", domainName);
             DisassociateDelegationSignerFromDomainResponse? response =
                 await client.DisassociateDelegationSignerFromDomainAsync(request, cancellationToken).NoSync();
             _logger.LogInformation("[DSRecord] Operation submitted. OperationId: {OperationId}", response.OperationId);
@@ -407,8 +408,9 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
                                                                      .NoSync();
 
             OperationStatus? status = detailResponse.Status;
-            _logger.LogDebug("[Wait] Operation {OperationId} status: {Status} (Attempt {Attempt} of {MaxRetries})", operationId, status, retryCount + 1,
-                _maxRetries);
+            if (_logger.IsEnabled(LogLevel.Debug))
+                _logger.LogDebug("[Wait] Operation {OperationId} status: {Status} (Attempt {Attempt} of {MaxRetries})", operationId, status, retryCount + 1,
+                    _maxRetries);
 
             if (status == OperationStatus.SUCCESSFUL)
             {
