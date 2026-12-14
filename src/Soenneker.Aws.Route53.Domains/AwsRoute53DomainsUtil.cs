@@ -223,7 +223,7 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
         {
             _logger.LogInformation("[GetAll] Retrieving list of domains");
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
-            var domains = new List<DomainSummary>();
+            List<DomainSummary>? domains = null;
             string? nextPageMarker = null;
 
             do
@@ -231,12 +231,15 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
                 var request = new ListDomainsRequest {Marker = nextPageMarker};
                 ListDomainsResponse? response = await client.ListDomainsAsync(request, cancellationToken).NoSync();
                 if (response.Domains is { Count: > 0 } page)
-                    domains.AddRange(page);
+                {
+                    if (domains == null) domains = page;
+                    else domains.AddRange(page);
+                }
                 nextPageMarker = response.NextPageMarker;
             } while (!string.IsNullOrEmpty(nextPageMarker));
 
-            _logger.LogInformation("[GetAll] Retrieved {Count} domains", domains.Count);
-            return domains;
+            _logger.LogInformation("[GetAll] Retrieved {Count} domains", domains?.Count ?? 0);
+            return domains ?? [];
         }
         catch (Exception ex)
         {
@@ -273,7 +276,7 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
         {
             _logger.LogInformation("[ListOperations] Retrieving list of operations");
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
-            var operations = new List<OperationSummary>();
+            List<OperationSummary>? operations = null;
             string? nextPageMarker = null;
 
             do
@@ -281,12 +284,15 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
                 var request = new ListOperationsRequest {Marker = nextPageMarker};
                 ListOperationsResponse? response = await client.ListOperationsAsync(request, cancellationToken).NoSync();
                 if (response.Operations is { Count: > 0 } page)
-                    operations.AddRange(page);
+                {
+                    if (operations == null) operations = page;
+                    else operations.AddRange(page);
+                }
                 nextPageMarker = response.NextPageMarker;
             } while (!string.IsNullOrEmpty(nextPageMarker));
 
-            _logger.LogInformation("[ListOperations] Retrieved {Count} operations", operations.Count);
-            return operations;
+            _logger.LogInformation("[ListOperations] Retrieved {Count} operations", operations?.Count ?? 0);
+            return operations ?? [];
         }
         catch (Exception ex)
         {
