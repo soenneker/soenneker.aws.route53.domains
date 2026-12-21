@@ -51,22 +51,26 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 
         try
         {
-            _logger.LogInformation("[Register] Initiating registration for domain {Domain} with {Years} year(s) duration", domainName, durationInYears);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logRegister(_logger, domainName, durationInYears, null);
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             RegisterDomainResponse? response = await client.RegisterDomainAsync(request, cancellationToken).NoSync();
-            _logger.LogInformation("[Register] Operation submitted for domain {Domain}. OperationId: {OperationId}", domainName, response.OperationId);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logRegistered(_logger, domainName, response.OperationId, null);
 
             if (wait)
             {
                 if (_logger.IsEnabled(LogLevel.Debug))
-                    _logger.LogDebug("[Register] Waiting for operation completion for domain {Domain}", domainName);
+                    _logWaiting(_logger, domainName, null);
                 await WaitForOperation(response.OperationId, cancellationToken);
-                _logger.LogInformation("[Register] Domain {Domain} registration completed successfully", domainName);
+                if (_logger.IsEnabled(LogLevel.Information))
+                    _logRegistrationComplete(_logger, domainName, null);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[Register] Failed to register domain {Domain}: {Error}", domainName, ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[Register] Failed to register domain {Domain}: {Error}", domainName, ex.Message);
             throw;
         }
     }
@@ -100,17 +104,20 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 
         try
         {
-            _logger.LogInformation("[Nameservers] Updating nameservers for {Domain}", domainName);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logUpdateNameservers(_logger, domainName, null);
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             UpdateDomainNameserversResponse? response = await client.UpdateDomainNameserversAsync(request, cancellationToken).NoSync();
-            _logger.LogInformation("[Nameservers] Operation submitted. OperationId: {OperationId}", response.OperationId);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logNameserversUpdated(_logger, response.OperationId, null);
 
             if (wait)
                 await WaitForOperation(response.OperationId, cancellationToken);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[Nameservers] Failed to update nameservers for {Domain}: {Error}", domainName, ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[Nameservers] Failed to update nameservers for {Domain}: {Error}", domainName, ex.Message);
             throw;
         }
     }
@@ -127,13 +134,15 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 
         try
         {
-            _logger.LogInformation("[AutoRenew] Disabling auto-renew for {Domain}", domainName);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logDisableRenew(_logger, domainName, null);
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             DisableDomainAutoRenewResponse? response = await client.DisableDomainAutoRenewAsync(request, cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[AutoRenew] Failed to disable auto-renew for {Domain}: {Error}", domainName, ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[AutoRenew] Failed to disable auto-renew for {Domain}: {Error}", domainName, ex.Message);
             throw;
         }
     }
@@ -150,13 +159,15 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 
         try
         {
-            _logger.LogInformation("[AutoRenew] Enabling auto-renew for {Domain}", domainName);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logEnableRenew(_logger, domainName, null);
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             EnableDomainAutoRenewResponse? response = await client.EnableDomainAutoRenewAsync(request, cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[AutoRenew] Failed to enable auto-renew for {Domain}: {Error}", domainName, ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[AutoRenew] Failed to enable auto-renew for {Domain}: {Error}", domainName, ex.Message);
             throw;
         }
     }
@@ -168,17 +179,20 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 
         try
         {
-            _logger.LogInformation("[GetDetail] Retrieving detailed information for domain {Domain}", domainName);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logGetDetail(_logger, domainName, null);
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             var request = new GetDomainDetailRequest {DomainName = domainName};
             GetDomainDetailResponse? response = await client.GetDomainDetailAsync(request, cancellationToken).NoSync();
 
-            _logger.LogInformation("[GetDetail] Retrieved details for domain {Domain}", domainName);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logGotDetail(_logger, domainName, null);
             return response;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[GetDetail] Failed to get details for domain {Domain}: {Error}", domainName, ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[GetDetail] Failed to get details for domain {Domain}: {Error}", domainName, ex.Message);
             throw;
         }
     }
@@ -202,17 +216,20 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 
         try
         {
-            _logger.LogInformation("[UpdateContact] Updating contact info for {Domain}", domainName);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logUpdateContact(_logger, domainName, null);
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             UpdateDomainContactResponse? response = await client.UpdateDomainContactAsync(request, cancellationToken).NoSync();
-            _logger.LogInformation("[UpdateContact] Operation submitted. OperationId: {OperationId}", response.OperationId);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logContactUpdated(_logger, response.OperationId, null);
 
             if (wait)
                 await WaitForOperation(response.OperationId, cancellationToken);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[UpdateContact] Failed to update contact for {Domain}: {Error}", domainName, ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[UpdateContact] Failed to update contact for {Domain}: {Error}", domainName, ex.Message);
             throw;
         }
     }
@@ -221,7 +238,8 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
     {
         try
         {
-            _logger.LogInformation("[GetAll] Retrieving list of domains");
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logger.LogInformation("[GetAll] Retrieving list of domains");
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             List<DomainSummary>? domains = null;
             string? nextPageMarker = null;
@@ -238,12 +256,14 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
                 nextPageMarker = response.NextPageMarker;
             } while (!string.IsNullOrEmpty(nextPageMarker));
 
-            _logger.LogInformation("[GetAll] Retrieved {Count} domains", domains?.Count ?? 0);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logGotDomains(_logger, domains?.Count ?? 0, null);
             return domains ?? [];
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[GetAll] Failed to retrieve domains: {Error}", ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[GetAll] Failed to retrieve domains: {Error}", ex.Message);
             throw;
         }
     }
@@ -255,17 +275,20 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 
         try
         {
-            _logger.LogInformation("[Availability] Checking availability for domain {Domain}", domainName);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logCheckAvailability(_logger, domainName, null);
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             var request = new CheckDomainAvailabilityRequest {DomainName = domainName};
             CheckDomainAvailabilityResponse? response = await client.CheckDomainAvailabilityAsync(request, cancellationToken).NoSync();
 
-            _logger.LogInformation("[Availability] Domain {Domain} availability: {Available}", domainName, response.Availability);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logAvailability(_logger, domainName, response.Availability, null);
             return response.Availability == DomainAvailability.AVAILABLE;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[Availability] Failed to check availability for domain {Domain}: {Error}", domainName, ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[Availability] Failed to check availability for domain {Domain}: {Error}", domainName, ex.Message);
             throw;
         }
     }
@@ -274,7 +297,8 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
     {
         try
         {
-            _logger.LogInformation("[ListOperations] Retrieving list of operations");
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logger.LogInformation("[ListOperations] Retrieving list of operations");
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             List<OperationSummary>? operations = null;
             string? nextPageMarker = null;
@@ -291,12 +315,14 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
                 nextPageMarker = response.NextPageMarker;
             } while (!string.IsNullOrEmpty(nextPageMarker));
 
-            _logger.LogInformation("[ListOperations] Retrieved {Count} operations", operations?.Count ?? 0);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logGotOperations(_logger, operations?.Count ?? 0, null);
             return operations ?? [];
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[ListOperations] Failed to retrieve operations: {Error}", ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[ListOperations] Failed to retrieve operations: {Error}", ex.Message);
             throw;
         }
     }
@@ -308,17 +334,20 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 
         try
         {
-            _logger.LogInformation("[OperationDetail] Retrieving details for operation {OperationId}", operationId);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logGetOperation(_logger, operationId, null);
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             var request = new GetOperationDetailRequest {OperationId = operationId};
             GetOperationDetailResponse? response = await client.GetOperationDetailAsync(request, cancellationToken).NoSync();
 
-            _logger.LogInformation("[OperationDetail] Retrieved details for operation {OperationId}. Status: {Status}", operationId, response.Status);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logOperationStatus(_logger, operationId, response.Status, null);
             return response;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[OperationDetail] Failed to get details for operation {OperationId}: {Error}", operationId, ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[OperationDetail] Failed to get details for operation {OperationId}: {Error}", operationId, ex.Message);
             throw;
         }
     }
@@ -343,17 +372,20 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 
         try
         {
-            _logger.LogInformation("[DSRecord] Adding DS record for domain {Domain}", domainName);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logAddSigner(_logger, domainName, null);
             AmazonRoute53DomainsClient client = await _domainsClientUtil.Get(cancellationToken).NoSync();
             AssociateDelegationSignerToDomainResponse? response = await client.AssociateDelegationSignerToDomainAsync(request, cancellationToken).NoSync();
-            _logger.LogInformation("[DSRecord] Operation submitted. OperationId: {OperationId}", response.OperationId);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logSignerAdded(_logger, response.OperationId, null);
 
             if (wait)
                 await WaitForOperation(response.OperationId, cancellationToken);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[DSRecord] Failed to add DS record for domain {Domain}: {Error}", domainName, ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[DSRecord] Failed to add DS record for domain {Domain}: {Error}", domainName, ex.Message);
             throw;
         }
     }
@@ -371,17 +403,20 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
                 throw new InvalidOperationException("Domain-only removal requires exactly one DS record with an ID.");
 
             var request = new DisassociateDelegationSignerFromDomainRequest { DomainName = domainName, Id = id };
-            _logger.LogInformation("[DSRecord] Removing DS record for domain {Domain}", domainName);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logRemoveSigner(_logger, domainName, null);
             DisassociateDelegationSignerFromDomainResponse? response =
                 await client.DisassociateDelegationSignerFromDomainAsync(request, cancellationToken).NoSync();
-            _logger.LogInformation("[DSRecord] Operation submitted. OperationId: {OperationId}", response.OperationId);
+            if (_logger.IsEnabled(LogLevel.Information))
+                _logSignerRemoved(_logger, response.OperationId, null);
 
             if (wait)
                 await WaitForOperation(response.OperationId, cancellationToken);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[DSRecord] Failed to remove DS record for domain {Domain}: {Error}", domainName, ex.Message);
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "[DSRecord] Failed to remove DS record for domain {Domain}: {Error}", domainName, ex.Message);
             throw;
         }
     }
@@ -392,7 +427,7 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
             throw new ArgumentException("OperationId must be provided.", nameof(operationId));
 
         if (_logger.IsEnabled(LogLevel.Debug))
-            _logger.LogDebug("[Wait] Beginning to poll for operation {OperationId}", operationId);
+            _logPolling(_logger, operationId, null);
 
         var retryCount = 0;
         int currentPollInterval = _initialPollIntervalMs;
@@ -404,7 +439,8 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
             if (retryCount >= _maxRetries)
             {
                 var msg = $"Operation {operationId} timed out after {_maxRetries} retries";
-                _logger.LogError("[Wait] {Message}", msg);
+                if (_logger.IsEnabled(LogLevel.Error))
+                    _logger.LogError("[Wait] {Message}", msg);
                 throw new TimeoutException(msg);
             }
 
@@ -415,20 +451,21 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
 
             OperationStatus? status = detailResponse.Status;
             if (_logger.IsEnabled(LogLevel.Debug))
-                _logger.LogDebug("[Wait] Operation {OperationId} status: {Status} (Attempt {Attempt} of {MaxRetries})", operationId, status, retryCount + 1,
-                    _maxRetries);
+                _logPollStatus(_logger, operationId, status, retryCount + 1,
+                    _maxRetries, null);
 
             if (status == OperationStatus.SUCCESSFUL)
             {
                 if (_logger.IsEnabled(LogLevel.Information))
-                    _logger.LogInformation("[Wait] Operation {OperationId} completed successfully", operationId);
+                    _logSucceeded(_logger, operationId, null);
                 return;
             }
 
             if (status == OperationStatus.FAILED || status == OperationStatus.ERROR)
             {
                 string msg = detailResponse.Message ?? "Unknown AWS error";
-                _logger.LogError("[Wait] Operation {OperationId} failed: {Error}", operationId, msg);
+                if (_logger.IsEnabled(LogLevel.Error))
+                    _logger.LogError("[Wait] Operation {OperationId} failed: {Error}", operationId, msg);
                 throw new InvalidOperationException($"AWS operation failed: {msg}");
             }
 
@@ -440,4 +477,104 @@ public sealed class AwsRoute53DomainsUtil : IAwsRoute53DomainsUtil
             retryCount++;
         }
     }
+
+    private static readonly Action<ILogger, string?, int, Exception?> _logRegister =
+        LoggerMessage.Define<string?, int>(LogLevel.Information, default, "[Register] Initiating registration for domain {Domain} with {Years} year(s) duration",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, string?, Exception?> _logRegistered =
+        LoggerMessage.Define<string?, string?>(LogLevel.Information, default, "[Register] Operation submitted for domain {Domain}. OperationId: {OperationId}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logWaiting =
+        LoggerMessage.Define<string?>(LogLevel.Debug, default, "[Register] Waiting for operation completion for domain {Domain}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logRegistrationComplete =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[Register] Domain {Domain} registration completed successfully",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logUpdateNameservers =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[Nameservers] Updating nameservers for {Domain}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logNameserversUpdated =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[Nameservers] Operation submitted. OperationId: {OperationId}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logDisableRenew =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[AutoRenew] Disabling auto-renew for {Domain}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logEnableRenew =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[AutoRenew] Enabling auto-renew for {Domain}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logGetDetail =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[GetDetail] Retrieving detailed information for domain {Domain}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logGotDetail =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[GetDetail] Retrieved details for domain {Domain}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logUpdateContact =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[UpdateContact] Updating contact info for {Domain}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logContactUpdated =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[UpdateContact] Operation submitted. OperationId: {OperationId}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, int, Exception?> _logGotDomains =
+        LoggerMessage.Define<int>(LogLevel.Information, default, "[GetAll] Retrieved {Count} domains",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logCheckAvailability =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[Availability] Checking availability for domain {Domain}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, DomainAvailability?, Exception?> _logAvailability =
+        LoggerMessage.Define<string?, DomainAvailability?>(LogLevel.Information, default, "[Availability] Domain {Domain} availability: {Available}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, int, Exception?> _logGotOperations =
+        LoggerMessage.Define<int>(LogLevel.Information, default, "[ListOperations] Retrieved {Count} operations",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logGetOperation =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[OperationDetail] Retrieving details for operation {OperationId}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, OperationStatus?, Exception?> _logOperationStatus =
+        LoggerMessage.Define<string?, OperationStatus?>(LogLevel.Information, default, "[OperationDetail] Retrieved details for operation {OperationId}. Status: {Status}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logAddSigner =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[DSRecord] Adding DS record for domain {Domain}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logSignerAdded =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[DSRecord] Operation submitted. OperationId: {OperationId}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logRemoveSigner =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[DSRecord] Removing DS record for domain {Domain}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logSignerRemoved =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[DSRecord] Operation submitted. OperationId: {OperationId}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logPolling =
+        LoggerMessage.Define<string?>(LogLevel.Debug, default, "[Wait] Beginning to poll for operation {OperationId}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, OperationStatus?, int, int, Exception?> _logPollStatus =
+        LoggerMessage.Define<string?, OperationStatus?, int, int>(LogLevel.Debug, default, "[Wait] Operation {OperationId} status: {Status} (Attempt {Attempt} of {MaxRetries})",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string?, Exception?> _logSucceeded =
+        LoggerMessage.Define<string?>(LogLevel.Information, default, "[Wait] Operation {OperationId} completed successfully",
+            new LogDefineOptions { SkipEnabledCheck = true });
 }
